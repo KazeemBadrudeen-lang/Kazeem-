@@ -219,5 +219,77 @@ function resetFontSize() {
 </script>
 
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "64403e7b5898413982fbe6de02d7647c"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- Support popup -->
+<div id="supportPopup" class="support-popup" role="dialog" aria-modal="true" aria-labelledby="supportPopupTitle" hidden>
+  <div class="support-popup-card">
+    <button type="button" class="support-popup-close" aria-label="Close support popup">&times;</button>
+    <p class="support-popup-eyebrow">Support this work</p>
+    <h2 id="supportPopupTitle">Support</h2>
+    <p class="support-popup-text">If you value this work supporting health and human services in our community, please consider making a donation by Interac e-Transfer. Every contribution helps — thank you for your support.</p>
+    <p class="support-popup-label">Interac e-Transfer</p>
+    <div class="support-popup-email">
+      <span id="supportEmail">kazeem.badrudeen@mymhc.ca</span>
+      <button type="button" id="copySupportEmail" class="support-popup-copy">Copy</button>
+    </div>
+    <p id="copySupportStatus" class="support-popup-status" aria-live="polite"></p>
+    <button type="button" class="support-popup-later">Maybe later</button>
+  </div>
+</div>
+<style>
+  .support-popup{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,47,63,.55);box-sizing:border-box}
+  .support-popup[hidden]{display:none!important}
+  .support-popup-card{position:relative;width:100%;max-width:440px;background:#fff;color:#17323f;border-radius:18px;padding:34px 32px 28px;box-shadow:0 24px 60px rgba(0,0,0,.28);box-sizing:border-box;text-align:left}
+  .support-popup-close{position:absolute;top:12px;right:12px;width:38px;height:38px;border:0;border-radius:50%;background:#eef7f5;color:#0b5563;font-size:26px;line-height:1;cursor:pointer}
+  .support-popup-eyebrow{margin:0 0 6px;color:#0f766e;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+  .support-popup-card h2{margin:0 0 12px;color:#083f52;font-size:32px;line-height:1.15}
+  .support-popup-text{margin:0 0 20px;line-height:1.6}
+  .support-popup-label{margin:0 0 8px;font-weight:700;color:#083f52}
+  .support-popup-email{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#eef7f5;border:1px solid #bfe3dc;border-radius:12px;padding:12px 14px;word-break:break-all}
+  .support-popup-copy{flex:0 0 auto;border:0;border-radius:9px;padding:10px 16px;background:#0f766e;color:#fff;font-weight:700;cursor:pointer}
+  .support-popup-copy:hover{background:#0b5f59}
+  .support-popup-status{min-height:22px;margin:8px 0 4px;color:#0f766e;font-size:14px}
+  .support-popup-later{width:100%;margin-top:8px;border:1px solid #b9cdd4;border-radius:10px;padding:12px 16px;background:#fff;color:#083f52;font-weight:700;cursor:pointer}
+  .support-popup-later:hover{background:#f3f8f9}
+  .support-popup button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+  @media (max-width:520px){.support-popup-card{padding:30px 22px 22px}.support-popup-email{align-items:stretch;flex-direction:column}.support-popup-copy{width:100%}}
+</style>
+<script>
+  (function () {
+    var popup = document.getElementById('supportPopup');
+    if (!popup) return;
+    try { if (sessionStorage.getItem('supportPopupShown')) return; } catch (e) {}
+    function closePopup() { popup.hidden = true; document.removeEventListener('keydown', onKeydown); }
+    function onKeydown(event) { if (event.key === 'Escape') closePopup(); }
+    setTimeout(function () {
+      try { sessionStorage.setItem('supportPopupShown', '1'); } catch (e) {}
+      popup.hidden = false;
+      document.addEventListener('keydown', onKeydown);
+      var later = popup.querySelector('.support-popup-later');
+      if (later) later.focus();
+    }, 6000);
+    popup.querySelector('.support-popup-close').addEventListener('click', closePopup);
+    popup.querySelector('.support-popup-later').addEventListener('click', closePopup);
+    popup.addEventListener('click', function (event) { if (event.target === popup) closePopup(); });
+    document.getElementById('copySupportEmail').addEventListener('click', function () {
+      var email = document.getElementById('supportEmail').textContent.trim();
+      var status = document.getElementById('copySupportStatus');
+      function done() { status.textContent = 'Copied to clipboard.'; }
+      function fallback() {
+        var field = document.createElement('textarea');
+        field.value = email;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        try { document.execCommand('copy'); done(); } catch (e) { status.textContent = 'Please copy the email address above.'; }
+        document.body.removeChild(field);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(done).catch(fallback);
+      } else { fallback(); }
+    });
+  })();
+</script>
 </body>
 </html>
